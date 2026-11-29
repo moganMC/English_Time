@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2f80ed">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="English Time">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>English Time</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#fff6e5;color:#27324b;min-height:100vh}
+#app{max-width:520px;margin:0 auto;padding:0 14px 30px}
+.bar{display:flex;align-items:center;gap:10px;padding:14px 0}
+.bar h1{font-size:22px;margin:0;flex:1}
+.back{border:0;background:#2f80ed;color:#fff;font-size:20px;border-radius:50%;width:42px;height:42px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{border:0;border-radius:20px;background:#fff;box-shadow:0 3px 0 #e6d9bd;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:16px;color:#27324b}
+.card .big{font-size:42px}
+.card small{color:#6b7794}
+.btn{border:0;border-radius:16px;background:#2f80ed;color:#fff;font-size:18px;font-weight:700;padding:14px 18px;box-shadow:0 3px 0 #1c5bb0}
+.btn.g{background:#27ae60;box-shadow:0 3px 0 #1a7a43}
+.btn.o{background:#f2994a;box-shadow:0 3px 0 #b86a1f}
+.menu{display:flex;flex-direction:column;gap:14px;margin-top:10px}
+.flash{background:#fff;border-radius:24px;padding:24px 14px;text-align:center;box-shadow:0 3px 0 #e6d9bd}
+.emo{font-size:84px}.en{font-size:34px;font-weight:800;margin:6px 0;color:#2f80ed}.fr{font-size:20px;color:#6b7794;margin-bottom:16px}
+.row{display:flex;gap:10px;justify-content:center;margin-top:12px}
+.ch{display:block;width:100%;margin:10px 0;border:3px solid #dfe6f5;background:#fff;border-radius:16px;padding:14px;font-size:20px;color:#27324b}
+.ch.ok{background:#c8f2d4;border-color:#27ae60}.ch.ko{background:#ffd3d3;border-color:#eb5757}
+.prog{height:10px;background:#e6d9bd;border-radius:5px;overflow:hidden;margin-bottom:14px}
+.prog i{display:block;height:100%;background:#27ae60}
+input{width:100%;font-size:24px;padding:12px;border:3px solid #dfe6f5;border-radius:14px;text-align:center;margin-top:12px}
+.msg{font-size:20px;font-weight:700;min-height:30px;margin-top:10px}
+.stars{font-size:46px;margin:10px 0}
+.tabs{display:flex;gap:8px;margin-bottom:12px}.tab{flex:1;border:0;border-radius:14px;padding:12px 6px;font-size:15px;font-weight:700;background:#e6d9bd;color:#27324b}.tab.on{background:#2f80ed;color:#fff}
+.rule{background:#fff;border-radius:20px;padding:16px;box-shadow:0 3px 0 #e6d9bd;line-height:1.6;font-size:17px;margin-bottom:12px}
+.ex{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:10px 12px;margin:8px 0;font-size:18px}.ex span{flex:1}.ex small{color:#6b7794;display:block;font-size:14px}
+.ex button{border:0;background:#2f80ed;color:#fff;border-radius:50%;width:40px;height:40px;font-size:16px}
+.lv{font-size:12px;background:#f2994a;color:#fff;border-radius:8px;padding:2px 8px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var T=[
+{id:'col',n:'Colours',f:'Couleurs',e:'🎨',w:['red|rouge|🔴','blue|bleu|🔵','green|vert|🟢','yellow|jaune|🟡','orange|orange|🟠','purple|violet|🟣','black|noir|⚫','white|blanc|⚪']},
+{id:'ani',n:'Animals',f:'Animaux',e:'🐱',w:['cat|chat|🐱','dog|chien|🐶','horse|cheval|🐴','rabbit|lapin|🐰','bird|oiseau|🐦','fish|poisson|🐟','cow|vache|🐮','pig|cochon|🐷']},
+{id:'fam',n:'Family',f:'Famille',e:'👨‍👩‍👧',w:['mother|mère|👩','father|père|👨','sister|sœur|👧','brother|frère|👦','grandmother|grand-mère|👵','grandfather|grand-père|👴','baby|bébé|👶','friend|ami|🤝']},
+{id:'sch',n:'School',f:'École',e:'🎒',w:['book|livre|📖','pencil|crayon|✏️','bag|cartable|🎒','teacher|professeur|🧑‍🏫','ruler|règle|📏','scissors|ciseaux|✂️','chair|chaise|🪑','computer|ordinateur|💻']},
+{id:'foo',n:'Food',f:'Nourriture',e:'🍎',w:['apple|pomme|🍎','bread|pain|🍞','milk|lait|🥛','cheese|fromage|🧀','egg|œuf|🥚','banana|banane|🍌','cake|gâteau|🍰','water|eau|💧']},
+{id:'bod',n:'Body',f:'Corps',e:'🖐️',w:['hand|main|✋','foot|pied|🦶','eye|œil|👁️','ear|oreille|👂','nose|nez|👃','mouth|bouche|👄','arm|bras|💪','head|tête|🙂']},
+{id:'num',n:'Numbers',f:'Nombres',e:'🔢',w:['one|un|1️⃣','two|deux|2️⃣','three|trois|3️⃣','four|quatre|4️⃣','five|cinq|5️⃣','six|six|6️⃣','seven|sept|7️⃣','eight|huit|8️⃣','nine|neuf|9️⃣','ten|dix|🔟']},
+{id:'wea',n:'Weather',f:'Météo',e:'⛅',w:['sunny|ensoleillé|☀️','rainy|pluvieux|🌧️','cloudy|nuageux|☁️','windy|venteux|💨','snowy|neigeux|❄️','hot|chaud|🔥','cold|froid|🥶','stormy|orageux|⛈️']},
+{id:'vrb',n:'Verbs',f:'Verbes d\'action',e:'🏃',w:['run|courir|🏃','jump|sauter|🦘','eat|manger|🍽️','drink|boire|🥤','play|jouer|⚽','read|lire|📖','write|écrire|✍️','sing|chanter|🎤','swim|nager|🏊','sleep|dormir|😴','walk|marcher|🚶','draw|dessiner|🖍️']},
+{id:'adj',n:'Adjectives',f:'Adjectifs',e:'😀',w:['big|gros, grand|🐘','small|petit|🐭','tall|grand (personne)|🦒','short|court|✂️','happy|content|😀','sad|triste|😢','old|vieux|👴','young|jeune|👶','fast|rapide|🏎️','slow|lent|🐢','new|neuf|🆕','beautiful|beau, belle|🌸','funny|drôle|🤣','tired|fatigué|😴']},
+{id:'phr',n:'Phrases',f:'Phrases utiles',e:'💬',w:['Hello!|Bonjour !|💬','How are you?|Comment vas-tu ?|💬',"I'm fine, thank you.|Je vais bien, merci.|💬","What's your name?|Comment t'appelles-tu ?|💬",'My name is Tom.|Je m\'appelle Tom.|💬','I am nine years old.|J\'ai neuf ans.|💬','I like cats.|J\'aime les chats.|💬','See you tomorrow!|À demain !|💬']}
+];
+var G=[
+{id:'be',n:'To be (être)',e:'🙋',lv:'CM1',r:"<b>to be</b> = être.<br>I <b>am</b> · you <b>are</b> · he/she/it <b>is</b> · we/you/they <b>are</b>.<br>Formes courtes : I'm, you're, he's, she's.<br>⚠️ L'âge : I <b>am</b> nine (et pas « I have nine »).",x:["I am nine.|J'ai neuf ans.","She is my sister.|Elle est ma sœur.","We are friends.|Nous sommes amis."],q:["I ___ nine years old.|am,is,are|am","She ___ my sister.|am,is,are|is","We ___ in the garden.|am,is,are|are","My dog ___ black.|am,is,are|is","You ___ my best friend.|am,is,are|are","They ___ at school.|is,are,am|are"]},
+{id:'aan',n:'a / an',e:'🍎',lv:'CM1',r:"<b>a</b> devant un son consonne : a cat, a book.<br><b>an</b> devant une voyelle (a, e, i, o, u) : an apple, an egg.",x:["a dog|un chien","an orange|une orange","an elephant|un éléphant"],q:["I have ___ apple.|a,an|an","She has ___ cat.|a,an|a","It is ___ egg.|a,an|an","He is ___ teacher.|a,an|a","I see ___ umbrella.|a,an|an"]},
+{id:'pos',n:'my, your, his, her',e:'👜',lv:'CM1',r:"<b>my</b> = mon/ma/mes · <b>your</b> = ton/ta/tes<br><b>his</b> = son/sa (d'un garçon) · <b>her</b> = son/sa (d'une fille)<br><b>our</b> = notre · <b>their</b> = leur",x:["This is my bag.|C'est mon sac.","Her name is Anna.|Elle s'appelle Anna.","His cat is white.|Son chat est blanc."],q:["Tom has a dog. ___ dog is brown.|His,Her,My|His","Anna has a bike. ___ bike is red.|His,Her,Your|Her","I love ___ mother.|my,your,her|my","Is this ___ pencil, Tom?|my,your,her|your","We like ___ teacher.|our,their,her|our","The kids love ___ school.|their,his,my|their"]},
+{id:'hav',n:'Have got (avoir)',e:'🎁',lv:'CM1',r:"<b>have got</b> = avoir.<br>I/you/we/they <b>have got</b> · he/she/it <b>has got</b>.<br>Négation : haven't got / hasn't got.<br>Question : <b>Have</b> you got...?",x:["I have got a cat.|J'ai un chat.","He has got two brothers.|Il a deux frères.","Have you got a pen?|As-tu un stylo ?"],q:["I ___ got a bike.|have,has,am|have","She ___ got a red bag.|have,has,is|has","We ___ got two cats.|have,has,are|have","He ___ got blue eyes.|have,has,is|has","___ you got a pencil?|Have,Has,Are|Have","My mother ___ got a car.|have,has,is|has"]},
+{id:'can',n:'Can (pouvoir)',e:'💪',lv:'CM1',r:"<b>can</b> = savoir / pouvoir.<br>Toujours <b>can</b> + verbe, sans -s et sans to : he can swim.<br>Négation : <b>can't</b>. Question : <b>Can</b> you...?",x:["I can swim.|Je sais nager.","She can't run.|Elle ne peut pas courir.","Can you help me?|Peux-tu m'aider ?"],q:["He ___ swim very well.|can,cans,is|can","I ___ fly. I am not a bird!|can,can't,am|can't","___ you play the piano?|Can,Are,Do|Can","She can ___ a song.|sing,sings,to sing|sing","Birds ___ fly.|can,cans,are|can","Fish ___ walk.|can,can't,are|can't"]},
+{id:'the',n:'There is / There are',e:'👀',lv:'CM1',r:"<b>There is</b> + 1 chose : there is a cat.<br><b>There are</b> + plusieurs choses : there are two cats.<br>Question : <b>Is there</b>...? / <b>Are there</b>...?",x:["There is a book on the desk.|Il y a un livre sur le bureau.","There are three apples.|Il y a trois pommes.","Is there a cat?|Y a-t-il un chat ?"],q:["There ___ a dog in the garden.|is,are|is","There ___ five pencils.|is,are|are","There ___ two cats on the sofa.|is,are|are","___ there a school here?|Is,Are|Is","There ___ a ball.|is,are|is","___ there any children?|Is,Are|Are"]},
+{id:'plu',n:'Le pluriel',e:'👨‍👩‍👧',lv:'CM1',r:"En général on ajoute <b>-s</b> : a cat → cats.<br>Après s, x, ch, sh : <b>-es</b> : a box → boxes.<br>Irréguliers : child → <b>children</b>, man → <b>men</b>, woman → <b>women</b>, mouse → <b>mice</b>, foot → <b>feet</b>.",x:["two cats|deux chats","three boxes|trois boîtes","four children|quatre enfants"],q:["one dog, two ___|dogs,doges,dog|dogs","one box, three ___|boxs,boxes,boxen|boxes","one child, five ___|childs,childrens,children|children","one foot, two ___|foots,feet,feets|feet","one mouse, two ___|mouses,mice,mices|mice","one bus, two ___|buss,buses,busen|buses"]},
+{id:'que',n:'Poser des questions',e:'❓',lv:'CM1',r:"<b>What</b> = quoi / quel · <b>Where</b> = où · <b>Who</b> = qui<br><b>When</b> = quand · <b>How</b> = comment · <b>How old</b> = quel âge",x:["What is your name?|Comment t'appelles-tu ?","Where do you live?|Où habites-tu ?","How old are you?|Quel âge as-tu ?"],q:["___ is your name?|What,Where,Who|What","___ do you live? In Rennes.|What,Where,Who|Where","___ is that girl? She is my sister.|What,Where,Who|Who","___ old are you?|How,What,Who|How","___ is your birthday? In May.|When,Where,Who|When","___ are you? I'm fine.|How,Where,When|How"]},
+{id:'pre',n:'in, on, under...',e:'📍',lv:'CM1',r:"<b>in</b> = dans · <b>on</b> = sur · <b>under</b> = sous<br><b>next to</b> = à côté de · <b>behind</b> = derrière · <b>in front of</b> = devant",x:["The cat is on the sofa.|Le chat est sur le canapé.","The ball is under the chair.|La balle est sous la chaise.","The book is in the bag.|Le livre est dans le sac."],q:["The book is ___ the desk. (sur)|in,on,under|on","The dog is ___ the chair. (sous)|in,on,under|under","The ball is ___ the box. (dans)|in,on,under|in","The cat is ___ the tree. (derrière)|behind,in,on|behind","My bag is ___ to the door. (à côté de)|next,on,in|next"]},
+{id:'adj',n:'Les adjectifs',e:'🎀',lv:'CM1',r:"Les adjectifs ne changent <b>jamais</b> : pas de s, pas d'accord (a red car → two red cars).<br>Ils se placent <b>avant le nom</b> : a big dog (et pas « a dog big »).<br>Avec <b>to be</b> : The dog is big.",x:["a big dog|un gros chien","two red cars|deux voitures rouges","The cat is small.|Le chat est petit."],q:["___ (un petit chat)|A cat small,A small cat,Small a cat|A small cat","___ (une grande maison)|A big house,A house big,Big house a|A big house","She has two ___ dogs.|brown,browns,browne|brown","My brothers are ___ .|tall,talls,talles|tall","The turtle is very ___ . (lente)|slow,fast,tall|slow","The cheetah is very ___ . (rapide)|fast,slow,old|fast"]},
+{id:'sim',n:'Présent simple',e:'📅',lv:'CM2',r:"Pour les habitudes et les goûts.<br>I/you/we/they <b>like</b> · he/she/it like<b>s</b> (n'oublie pas le <b>s</b> !).<br>Ex : I play football. He play<b>s</b> football.",x:["I like pizza.|J'aime la pizza.","She plays tennis.|Elle joue au tennis.","My dad works in Rennes.|Mon papa travaille à Rennes."],q:["He ___ pizza.|like,likes,liking|likes","I ___ cartoons.|watch,watches,watching|watch","She ___ her bike to school.|ride,rides,riding|rides","We ___ English on Monday.|study,studies,studying|study","My cat ___ fish.|love,loves,loving|loves","They ___ football every day.|play,plays,playing|play"]},
+{id:'neg',n:'Négation & questions',e:'🚫',lv:'CM2',r:"Négation : <b>don't</b> (I, you, we, they) · <b>doesn't</b> (he, she, it) + verbe sans -s.<br>I don't like fish. She doesn't like fish.<br>Question : <b>Do</b> you...? · <b>Does</b> she...?",x:["I don't like spiders.|Je n'aime pas les araignées.","He doesn't play football.|Il ne joue pas au football.","Do you like cats?|Aimes-tu les chats ?"],q:["I ___ like carrots.|don't,doesn't,isn't|don't","She ___ play tennis.|don't,doesn't,isn't|doesn't","___ you like pizza?|Do,Does,Are|Do","___ he live in Paris?|Do,Does,Is|Does","My dog doesn't ___ cheese.|eat,eats,eating|eat","We ___ go to school on Sunday.|don't,doesn't,aren't|don't"]},
+{id:'ing',n:'Présent continu (-ing)',e:'⏱️',lv:'CM2',r:"Pour ce qui se passe <b>maintenant</b> : <b>am / is / are</b> + verbe en <b>-ing</b>.<br>I am read<b>ing</b>. She is play<b>ing</b>. They are run<b>ning</b>.<br>Mots-clés : now, at the moment, Look!",x:["I am reading a book.|Je suis en train de lire un livre.","Look! The cat is sleeping.|Regarde ! Le chat dort.","They are playing outside.|Ils jouent dehors."],q:["She is ___ a song now.|sing,sings,singing|singing","I am ___ my homework.|doing,do,does|doing","They are ___ football.|playing,plays,play|playing","We ___ watching TV now.|am,is,are|are","He ___ eating an apple.|am,is,are|is","Mum is ___ in the kitchen.|cook,cooks,cooking|cooking"]},
+{id:'cmp',n:'Comparer',e:'⚖️',lv:'CM2',r:"Adjectif court : <b>-er than</b> → tall<b>er</b> than.<br>Petits changements : big → bi<b>gg</b>er, happy → happ<b>ier</b>.<br>Adjectif long : <b>more ... than</b> → more beautiful than.<br>Irréguliers : good → <b>better</b>, bad → <b>worse</b>.",x:["Tom is taller than Anna.|Tom est plus grand qu'Anna.","A cheetah is faster than a dog.|Un guépard est plus rapide qu'un chien.","This book is more interesting than that one.|Ce livre est plus intéressant que celui-là."],q:["An elephant is ___ than a mouse.|bigger,more big,biger|bigger","My sister is ___ than me.|older,more old,oldder|older","The film is ___ than the book.|more exciting,exciter,more excite|more exciting","Pizza is ___ than salad.|better,gooder,more good|better","A snail is ___ than a rabbit.|slower,more slow,slowest|slower","This test is ___ than the last one.|worse,badder,more bad|worse"]}
+];
+var tab=0,GQ;
+var app=document.getElementById('app'),S={},Q,D,cur=0;
+try{S=JSON.parse(localStorage.getItem('et')||'{}')}catch(e){}
+function save(){try{localStorage.setItem('et',JSON.stringify(S))}catch(e){}}
+function P(s){return s.split('|')}
+function shuf(a){return a.slice().sort(function(){return Math.random()-0.5})}
+function h(x){app.innerHTML=x;window.scrollTo(0,0)}
+function stars(n){var s='';for(var i=0;i<3;i++){s+=i<n?'⭐':'☆'}return s}
+function bar(t,b){return '<div class="bar"><button class="back" onclick="'+b+'">←</button><h1>'+t+'</h1></div>'}
+function say(t,slow){
+  if(!window.speechSynthesis)return;
+  speechSynthesis.cancel();
+  var u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=slow?0.5:0.85;
+  var v=speechSynthesis.getVoices().filter(function(x){return x.lang.replace('_','-').indexOf('en-GB')==0});
+  if(!v.length){v=speechSynthesis.getVoices().filter(function(x){return x.lang.indexOf('en')==0})}
+  if(v.length){u.voice=v[0]}
+  speechSynthesis.speak(u);
+}
+function sw(i,k,s){say(P(T[i].w[k])[0],s)}
+function norm(x){return x.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z0-9' ]/g,'').replace(/\s+/g,' ').trim()}
+
+function home(tb){
+  if(tb!==undefined){tab=tb}
+  var s='',tot=0;
+  T.forEach(function(t,i){var b=S[t.id]||{},n=(b.q||0)+(b.d||0);tot+=n;
+    if(tab==0){s+='<button class="card" onclick="theme('+i+')"><span class="big">'+t.e+'</span><b>'+t.n+'</b><small>'+t.f+'</small><small>⭐ '+n+'/6</small></button>'}});
+  G.forEach(function(g,i){var n=S['g_'+g.id]||0;tot+=n;
+    if(tab==1){s+='<button class="card" onclick="lesson('+i+')"><span class="big">'+g.e+'</span><b>'+g.n+'</b><small><span class="lv">'+g.lv+'</span></small><small>'+stars(n)+'</small></button>'}});
+  h('<div class="bar"><h1>🇬🇧 English Time</h1><b>⭐ '+tot+'</b></div><div class="tabs"><button class="tab'+(tab==0?' on':'')+'" onclick="home(0)">📚 Vocabulaire</button><button class="tab'+(tab==1?' on':'')+'" onclick="home(1)">🧩 Verbes & grammaire</button></div><div class="grid">'+s+'</div>');
+}
+function lesson(i){
+  var g=G[i],s='';
+  g.x.forEach(function(x,k){var p=x.split('|');s+='<div class="ex"><span>'+p[0]+'<small>'+p[1]+'</small></span><button onclick="gsay('+i+','+k+')">🔊</button></div>'});
+  h(bar(g.e+' '+g.n,'home()')+'<div class="rule">'+g.r+'</div>'+s+'<div class="menu"><button class="btn g" onclick="gstart('+i+')">✏️ Exercices</button></div>');
+}
+function gsay(i,k){say(G[i].x[k].split('|')[0])}
+function gfill(){return GQ.sent.replace('___',GQ.ans).replace(/\([^)]*\)/g,'')}
+function gstart(i){GQ={i:i,l:shuf(G[i].q),n:0,s:0,lock:0};gn()}
+function gn(){
+  if(GQ.n>=GQ.l.length){return gfin()}
+  var p=GQ.l[GQ.n].split('|'),c='';
+  GQ.sent=p[0];GQ.ans=p[2];GQ.o=shuf(p[1].split(',')).filter(function(x){return x});GQ.lock=0;
+  GQ.o.forEach(function(x,k){c+='<button class="ch" id="g'+k+'" onclick="gans('+k+')">'+x+'</button>'});
+  h(bar('Exercice '+(GQ.n+1)+'/'+GQ.l.length,'lesson('+GQ.i+')')+'<div class="prog"><i style="width:'+(GQ.n/GQ.l.length*100)+'%"></i></div>'+
+  '<div class="flash"><div class="en" id="gs" style="color:#27324b;font-size:24px">'+p[0].replace('___','<b style="color:#2f80ed">_____</b>')+'</div></div>'+c);
+}
+function gans(k){
+  if(GQ.lock)return;GQ.lock=1;
+  var ok=GQ.o[k]===GQ.ans;
+  if(ok){GQ.s++}else{document.getElementById('g'+GQ.o.indexOf(GQ.ans)).className+=' ok'}
+  document.getElementById('g'+k).className+=ok?' ok':' ko';
+  document.getElementById('gs').innerHTML=GQ.sent.replace('___','<b style="color:#27ae60">'+GQ.ans+'</b>');
+  say(gfill());
+  setTimeout(function(){GQ.n++;gn()},2000);
+}
+function gfin(){
+  var pct=GQ.s/GQ.l.length,st=pct>=0.9?3:pct>=0.6?2:1,g=G[GQ.i],key='g_'+g.id;
+  if(st>(S[key]||0)){S[key]=st}save();
+  var msg=st==3?'Excellent ! 🎉':st==2?'Très bien ! 👏':'Relis la leçon et réessaie ! 💪';
+  h(bar('Résultat','lesson('+GQ.i+')')+'<div class="flash"><div class="stars">'+stars(st)+'</div><div class="en">'+GQ.s+' / '+GQ.l.length+'</div><div class="fr">'+msg+'</div>'+
+  '<div class="row"><button class="btn" onclick="gstart('+GQ.i+')">Rejouer</button><button class="btn o" onclick="home(1)">Leçons</button></div></div>');
+}
+function theme(i){
+  cur=i;var t=T[i];
+  h(bar(t.e+' '+t.n,'home()')+'<div class="menu">'+
+  '<button class="btn" onclick="learn('+i+',0)">👀 Apprendre & écouter</button>'+
+  '<button class="btn g" onclick="quiz('+i+')">🎧 Quiz (écoute & choisis)</button>'+
+  '<button class="btn o" onclick="dictee('+i+')">✍️ Dictée</button></div>');
+}
+function learn(i,k){
+  var t=T[i],n=t.w.length,w=P(t.w[k]);
+  h(bar(t.n+' '+(k+1)+'/'+n,'theme('+i+')')+'<div class="flash"><div class="emo">'+w[2]+'</div><div class="en">'+w[0]+'</div><div class="fr">'+w[1]+'</div>'+
+  '<div class="row"><button class="btn" onclick="sw('+i+','+k+',0)">🔊 Écouter</button><button class="btn o" onclick="sw('+i+','+k+',1)">🐢 Lent</button></div></div>'+
+  '<div class="row"><button class="btn" '+(k==0?'disabled style="opacity:.3"':'onclick="learn('+i+','+(k-1)+')"')+'>◀</button>'+
+  '<button class="btn" onclick="'+(k==n-1?'theme('+i+')':'learn('+i+','+(k+1)+')')+'">'+(k==n-1?'Terminé ✔':'▶')+'</button></div>');
+  sw(i,k,0);
+}
+function quiz(i){Q={i:i,l:shuf(T[i].w).slice(0,8),n:0,s:0,lock:0};qn()}
+function qn(){
+  if(Q.n>=Q.l.length){return fin('q',Q)}
+  var cw=Q.l[Q.n],w=P(cw),m=Q.n%2,all=T[Q.i].w;
+  var o=shuf(all.filter(function(x){return x!==cw})).slice(0,3);o.push(cw);Q.o=shuf(o);Q.lock=0;
+  var top=m==0?'<div class="flash"><div class="emo">🎧</div><div class="fr">Écoute et choisis la bonne traduction</div><button class="btn" onclick="say(\''+w[0].replace(/'/g,"\\'")+'\')">🔊 Écouter</button></div>':
+    '<div class="flash"><div class="emo">'+w[2]+'</div><div class="en" style="color:#27324b">'+w[1]+'</div><div class="fr">Comment dit-on en anglais ?</div></div>';
+  var c='';Q.o.forEach(function(x,k){c+='<button class="ch" id="c'+k+'" onclick="ans('+k+')">'+(m==0?P(x)[1]:P(x)[0])+'</button>'});
+  h(bar('Quiz '+(Q.n+1)+'/'+Q.l.length,'theme('+Q.i+')')+'<div class="prog"><i style="width:'+(Q.n/Q.l.length*100)+'%"></i></div>'+top+c);
+  if(m==0){say(w[0])}
+}
+function ans(k){
+  if(Q.lock)return;Q.lock=1;
+  var cw=Q.l[Q.n],ok=Q.o[k]===cw;
+  if(ok){Q.s++}else{document.getElementById('c'+Q.o.indexOf(cw)).className+=' ok'}
+  document.getElementById('c'+k).className+=ok?' ok':' ko';
+  say(P(cw)[0]);
+  setTimeout(function(){Q.n++;qn()},1500);
+}
+function dictee(i){D={i:i,l:shuf(T[i].w).slice(0,6),n:0,s:0};dn()}
+function dn(){
+  if(D.n>=D.l.length){return fin('d',D)}
+  var w=P(D.l[D.n]);
+  h(bar('Dictée '+(D.n+1)+'/'+D.l.length,'theme('+D.i+')')+'<div class="prog"><i style="width:'+(D.n/D.l.length*100)+'%"></i></div>'+
+  '<div class="flash"><div class="emo">'+w[2]+'</div><div class="fr">'+w[1]+'</div><div class="row"><button class="btn" onclick="say(P(D.l[D.n])[0])">🔊 Écouter</button><button class="btn o" onclick="say(P(D.l[D.n])[0],1)">🐢 Lent</button></div>'+
+  '<input id="inp" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Écris en anglais">'+
+  '<div class="msg" id="msg"></div><button class="btn g" id="go" onclick="chk()">Valider</button></div>');
+  document.getElementById('inp').onkeydown=function(e){if(e.key==='Enter'){chk()}};
+  say(w[0]);
+}
+function chk(){
+  var inp=document.getElementById('inp'),w=P(D.l[D.n]),go=document.getElementById('go'),m=document.getElementById('msg');
+  if(D.done){D.done=0;D.n++;return dn()}
+  var ok=norm(inp.value)===norm(w[0]);
+  if(ok){D.s++;m.style.color='#27ae60';m.innerHTML='Bravo ! ✅'}else{m.style.color='#eb5757';m.innerHTML='Réponse : '+w[0]}
+  inp.disabled=true;D.done=1;go.innerHTML='Suivant ▶';
+}
+function fin(kind,X){
+  var pct=X.s/X.l.length,st=pct>=0.9?3:pct>=0.6?2:1,t=T[X.i],b=S[t.id]||{};
+  if(st>(b[kind]||0)){b[kind]=st}S[t.id]=b;save();
+  var msg=st==3?'Excellent ! 🎉':st==2?'Très bien ! 👏':'Continue, tu vas y arriver ! 💪';
+  h(bar('Résultat','theme('+X.i+')')+'<div class="flash"><div class="stars">'+stars(st)+'</div><div class="en">'+X.s+' / '+X.l.length+'</div><div class="fr">'+msg+'</div>'+
+  '<div class="row"><button class="btn" onclick="'+(kind=='q'?'quiz':'dictee')+'('+X.i+')">Rejouer</button><button class="btn o" onclick="home()">Accueil</button></div></div>');
+}
+if(window.speechSynthesis){speechSynthesis.onvoiceschanged=function(){}}
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')==0){navigator.serviceWorker.register('sw.js')}
+home();
+</script>
+</body>
+</html>
